@@ -154,7 +154,6 @@ int main(int argc, char* argv[]) {
         }
 
         if (pfd[0].revents & POLLIN) {
-            // Accept only one client per poll to avoid blocking
             int free_slot = -1;
             for (int i = 0; i < MAX_CLIENTS; i++) {
                 if (clients[i].sockfd == -1) {
@@ -170,13 +169,13 @@ int main(int argc, char* argv[]) {
                 socklen_t tmp_len = sizeof(tmp_addr);
                 int tmp_fd = accept(pfd[0].fd, (struct sockaddr*)&tmp_addr, &tmp_len);
                 if (tmp_fd >= 0) close(tmp_fd);
-            } else {
-                if (accept_client(&listen_sock, &clients[free_slot]) == 0) {
-                    int poll_index = free_slot + 2;
-                    pfd[poll_index].fd     = clients[free_slot].sockfd;
-                    pfd[poll_index].events = POLLIN | POLLHUP | POLLERR;
-                }
+            } 
+            if (accept_client(&listen_sock, &clients[free_slot]) == 0) {
+                int poll_index = free_slot + 2;
+                pfd[poll_index].fd     = clients[free_slot].sockfd;
+                pfd[poll_index].events = POLLIN | POLLHUP | POLLERR;
             }
+
         }
 
         /* 2) Client events */
