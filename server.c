@@ -179,6 +179,7 @@ int main(int argc, char* argv[]) {
         }
 
         /* 2) Client events */
+        int sender_client = -1;
         for (int i = 0; i < MAX_CLIENTS; i++) {
             int poll_index = i + 2;
             if (pfd[poll_index].fd == -1) continue;
@@ -194,6 +195,7 @@ int main(int argc, char* argv[]) {
 
             if (pfd[poll_index].revents & POLLIN) {
                 ssize_t bytes_read = read_message(clients[i], buffer, sizeof(buffer));
+                sender_client = i;
                 if (bytes_read <= 0) {
                     printf("Client closed connection (slot %d)\n", i);
                     close(clients[i].sockfd);
@@ -204,6 +206,14 @@ int main(int argc, char* argv[]) {
                 }
 
                 fprintf(stdout, "\n%s\n", buffer);
+
+                    // Broadcast server message to all clients
+                for (int i = 0; i < MAX_CLIENTS; i++) {
+                    if (clients[i].sockfd == -1) continue;
+                    if(i == sender_client) continue;
+                    ssize_t sent = send(clients[i].sockfd, buffer, strlen(buffer), 0);
+                    if (sent < 0) perror("send (server -> client)");
+                }
             }
         }
 
