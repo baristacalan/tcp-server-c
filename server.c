@@ -67,7 +67,6 @@ void close_socket(Socket* sock) {
     }
 }
 
-/* Accept into an existing Socket (no malloc) */
 int accept_client(Socket* listen_sock, Socket* client) {
     struct sockaddr_in client_addr;
     socklen_t addrlen = sizeof(client_addr);
@@ -152,6 +151,8 @@ int main(int argc, char* argv[]) {
             fprintf(stderr, "Server error!\n");
             break;
         }
+
+        //To accept clients.
 
         if (pfd[0].revents & POLLIN) {
             int free_slot = -1;
@@ -238,7 +239,7 @@ int main(int argc, char* argv[]) {
     // Cleanup
     for (int i = 0; i < MAX_CLIENTS; i++) {
         if (clients[i].sockfd != -1)
-            close(clients[i].sockfd);
+            close_socket(&clients[i]);
     }
     close_socket(&listen_sock);
 
