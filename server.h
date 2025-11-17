@@ -155,8 +155,6 @@ ssize_t write_message(Socket client, char* buffer) {
 
     if(bytes_sent <= 0) return 0;
 
-    buffer[bytes_sent] = '\0';
-
     //printf("\n%s\n", buffer);
 
     return bytes_sent;
@@ -205,6 +203,7 @@ void handle_clients(Socket listen_sock, Socket clients[], struct pollfd pfd[], i
             socklen_t tmp_len = sizeof(tmp_addr);
             int tmp_fd = accept(pfd[0].fd, (struct sockaddr*)&tmp_addr, &tmp_len);
             if (tmp_fd >= 0) close(tmp_fd);
+            return;
         } 
         // Listen socket accepts the incoming client and places to the free_slot.
         if (accept_client(&listen_sock, &clients[free_slot]) == 0) {
