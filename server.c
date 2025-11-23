@@ -26,13 +26,18 @@ void set_pollfds(Socket* listen_sock, Socket clients[], struct pollfd pfd[]) {
 
 
 void init_socket(Socket* sock) {
+    
     memset(&sock->sa_in, 0, sizeof(sock->sa_in));
+    
     sock->sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    
     if (sock->sockfd < 0) {
         perror("socket");
         exit(EXIT_FAILURE);
     }
+    
     int opt = 1;
+    
     if (setsockopt(sock->sockfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
         perror("setsockopt");
         exit(EXIT_FAILURE);
