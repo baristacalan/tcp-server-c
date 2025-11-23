@@ -1,4 +1,5 @@
 #include "server.h"
+#include <errno.h>
 
 void set_pollfds(Socket* listen_sock, Socket clients[], struct pollfd pfd[]) {
     
@@ -130,14 +131,13 @@ ssize_t write_message(Socket client, char* buffer) {
 
     while(total_bytes_sent < buf_len) {
 
-        ssize_t bytes_sent = send(client.sockfd, buffer, buf_len, 0);
-        if(bytes_sent < 0) {
-            perror("Error while sending message!\n");
+        ssize_t bytes_sent = send(client.sockfd, buffer + total_bytes_sent, buf_len - total_bytes_sent, 0);
+        if (bytes_sent < 0) {
+            if (errno == EINTR) continue;
+            perror("send");
             return -1;
         }
-
-        if(bytes_sent == 0) break;
-
+        if (bytes_sent == 0) break;
         total_bytes_sent += bytes_sent;
     }
     return total_bytes_sent;
@@ -153,7 +153,7 @@ void broadcast_message(Socket clients[], int sender_client, char* buffer) {
 
     for (int i = 0; i < MAX_CLIENTS; i++) {
         if (clients[i].sockfd == SOCKET_CLOSED) continue;
-        if(i == sender_client) continue;;
+        if(i == sender_client) continue;
         ssize_t sent = write_message(clients[i], buffer);
         if (sent < 0) perror("send (server -> client)");
     }
@@ -166,6 +166,7 @@ void handle_clients(Socket listen_sock, Socket clients[], struct pollfd pfd[], i
 
     if (pfd[0].revents & (POLLERR | POLLHUP)) {
         fprintf(stderr, "Server error!\n");
+        *running = 0;
         return;
     }
 

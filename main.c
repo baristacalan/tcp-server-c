@@ -1,11 +1,10 @@
 #include <stdio.h>
+#include <errno.h>
 #include "server.h"
 
 int main(int argc, char* argv[]) {
     
     Socket listen_sock = {0};
-    
-    char buffer[BUFFER_SIZE] = {0};
 
     init_socket(&listen_sock);
     start_server(&listen_sock, PORT);
@@ -25,9 +24,10 @@ int main(int argc, char* argv[]) {
         int ready = poll(pfd, POLL_SIZE, -1);
         
         if (ready < 0) {
+            if (errno == EINTR) continue;
             perror("poll");
             running = 0;
-            //break;
+            continue;
         }
 
         handle_clients(listen_sock, clients, pfd, &running);
